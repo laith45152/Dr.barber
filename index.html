@@ -179,7 +179,7 @@
             padding: 24px 16px 40px;
         }
 
-        /* شريط الإشعار الفوري عند وصول حجز جديد */
+        /* شريط الإشعار الفوري الخاص بحساب الأدمن فقط */
         .alert-banner {
             background-color: rgba(16, 185, 129, 0.14);
             border: 1px solid rgba(16, 185, 129, 0.45);
@@ -727,7 +727,7 @@
     </header>
 
     <main class="container">
-        <!-- تنبيه فوري عند وصول حجز جديد -->
+        <!-- تنبيه فوري يظهر للأدمن فقط عند تسجيل دخوله -->
         <div id="live-booking-banner" class="alert-banner hidden">
             <span id="live-booking-banner-text"></span>
             <button onclick="dismissLiveBanner()" class="alert-close" aria-label="إغلاق التنبيه">✕</button>
@@ -814,7 +814,7 @@
             </div>
         </section>
 
-        <!-- لوحة تحكم صاحب الصالون (Dr. Barber) -->
+        <!-- لوحة تحكم صاحب الصالون (Dr. Barber) - متاحة فقط بعد التحقق من الرمز السري -->
         <section id="view-admin" class="hidden">
             <div class="admin-header">
                 <div>
@@ -857,9 +857,9 @@
                 <!-- العمود الأيسر: المزامنة، الواتساب، القصات، والرمز السري -->
                 <div style="display:flex; flex-direction:column; gap:20px;">
                     <div class="box" style="border-color: rgba(251, 191, 36, 0.35);">
-                        <h3 style="color:var(--gold); font-size:16px; margin-bottom:6px;">المزامنة الفورية المباشرة بين الأجهزة</h3>
+                        <h3 style="color:var(--gold); font-size:16px; margin-bottom:6px;">المزامنة الفورية المباشرة (خاصة بالأدمن)</h3>
                         <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-                            المزامنة السحابية مفعّلة تلقائياً على قناة صالونك لربط موبايلك مع جميع الزبائن لحظياً.
+                            الإشعارات والتنبيهات الصوتية تصل لحساب الإدارة فقط عند تسجيل الدخول، بينما تُقفل المواعيد عند الزبائن بصمت تام.
                         </p>
                         <div style="display:flex; gap:8px;">
                             <input type="text" id="sync-channel-input" dir="ltr" placeholder="dr-barber-laith45152">
@@ -911,7 +911,7 @@
             <div style="font-size:34px; margin-bottom:8px;">🔐</div>
             <h3 style="font-size:20px; margin-bottom:6px;">دخول إدارة <span dir="ltr">Dr. Barber</span></h3>
             <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-                هذه الصفحة خاصة بصاحب الصالون. أدخل الرمز السري للمتابعة (الرمز الافتراضي: <strong>1234</strong>).
+                هذه الصفحة خاصة بصاحب الصالون فقط. أدخل الرمز السري للمتابعة.
             </p>
             <input type="password" id="admin-pin-input" placeholder="أدخل الرمز السري" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:12px;">
             <div style="display:flex; gap:8px;">
@@ -945,7 +945,8 @@
     </footer>
 
     <script>
-        // إعدادات الربط المباشر الافتراضية لجميع الزبائن والأجهزة
+        // إعدادات الربط المباشر والرمز السري الخاص بصاحب الصالون
+        const DEFAULT_ADMIN_PIN = '9090';
         const DEFAULT_SYNC_CHANNEL = 'dr-barber-laith45152';
         const DEFAULT_SALON_WHATSAPP = ''; // ضع رقم الواتساب هنا مثل '9639XXXXXXXX' إذا رغبت بتثبيته بالكود
 
@@ -979,10 +980,11 @@
         let bookings = loadJsonStorage('dr_barber_bookings', []);
         let salonWhatsapp = localStorage.getItem('dr_barber_whatsapp') || DEFAULT_SALON_WHATSAPP;
         let syncChannel = localStorage.getItem('dr_barber_sync_channel') || DEFAULT_SYNC_CHANNEL;
-        let adminPin = localStorage.getItem('dr_barber_admin_pin') || '1234';
+        let adminPin = localStorage.getItem('dr_barber_admin_pin') || DEFAULT_ADMIN_PIN;
         let unreadBookingsCount = parseInt(localStorage.getItem('dr_barber_unread_bookings') || '0', 10) || 0;
 
-        let isAdminAuthenticated = false;
+        // تبقى جلسة الأدمن مفعّلة فقط في الجلسة الحالية بعد التحقق من الرمز السري
+        let isAdminAuthenticated = sessionStorage.getItem('dr_barber_is_admin') === 'true';
         let selectedServiceIds = [];
         let selectedDate = getTodayISO();
         let selectedTimeSlot = null;
@@ -998,7 +1000,7 @@
             };
         }
 
-        // مراقبة تغييرات localStorage عبر النوافذ الأخرى
+        // مراقبة تغييرات localStorage عبر النوافذ الأخرى (تحديث المواعيد فقط دون منح صلاحيات أدمن)
         window.addEventListener('storage', function(event) {
             if (event.key === 'dr_barber_bookings' || event.key === 'dr_barber_slots' || event.key === 'dr_barber_blocked_dates') {
                 bookings = loadJsonStorage('dr_barber_bookings', []);
@@ -1036,8 +1038,9 @@
             return hour + ':' + minute + ' ' + period;
         }
 
-        // صوت تنبيه لطيف عند وصول حجز جديد
+        // صوت تنبيه لطيف للأدمن فقط عند وصول حجز جديد
         function playNotificationSound() {
+            if (!isAdminAuthenticated) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
@@ -1071,11 +1074,12 @@
             }, 3400);
         }
 
+        // إظهار الإشعار الفوري للأدمن فقط (لا يظهر للزبائن أبداً)
         function showLiveBookingAlert(booking) {
-            if (!booking) return;
+            if (!booking || !isAdminAuthenticated) return;
             const banner = document.getElementById('live-booking-banner');
             const textEl = document.getElementById('live-booking-banner-text');
-            textEl.textContent = '🔔 حجز جديد في Dr. Barber: ' + booking.clientName + ' (' + booking.date + ' - ' + formatTime12h(booking.time) + ') — تم قفل الوقت حتى إنهاء الجلسة.';
+            textEl.textContent = '🔔 حجز جديد في Dr. Barber: ' + booking.clientName + ' (' + booking.clientPhone + ') — ' + booking.date + ' الساعة ' + formatTime12h(booking.time);
             banner.classList.remove('hidden');
             playNotificationSound();
         }
@@ -1136,7 +1140,7 @@
             });
         }
 
-        // استقبال تحديث من جهاز آخر
+        // استقبال تحديث من جهاز آخر (إغلاق الموعد بصمت للزبائن، وإشعار للأدمن فقط)
         function applyRemoteState(payload, newBooking) {
             if (!payload || !Array.isArray(payload.bookings)) return;
             if (payload.updatedAt && payload.updatedAt <= lastSeenRemoteTimestamp) return;
@@ -1158,9 +1162,15 @@
             localStorage.setItem('dr_barber_bookings', JSON.stringify(bookings));
 
             const currentActiveCount = bookings.filter(function(b) { return b.status !== 'completed'; }).length;
-            if (newBooking || currentActiveCount > previousActiveCount) {
-                unreadBookingsCount += 1;
-                localStorage.setItem('dr_barber_unread_bookings', String(unreadBookingsCount));
+            const hasNewArrival = Boolean(newBooking) || currentActiveCount > previousActiveCount;
+
+            // التنبيه والعداد يظهران للأدمن فقط ولا يظهران للزبائن مطلقاً
+            if (isAdminAuthenticated && hasNewArrival) {
+                const adminViewHidden = document.getElementById('view-admin').classList.contains('hidden');
+                if (adminViewHidden) {
+                    unreadBookingsCount += 1;
+                    localStorage.setItem('dr_barber_unread_bookings', String(unreadBookingsCount));
+                }
                 showLiveBookingAlert(newBooking || bookings[bookings.length - 1]);
             }
 
@@ -1206,10 +1216,12 @@
                 });
         }
 
+        // شارة التنبيه الأحمر تظهر فقط للأدمن المسجّل دخوله، ولا تظهر لأي زبون
         function updateAdminBadge() {
             const badge = document.getElementById('admin-notif-badge');
             if (!badge) return;
-            if (unreadBookingsCount > 0 && !isAdminAuthenticated) {
+            const adminViewHidden = document.getElementById('view-admin').classList.contains('hidden');
+            if (isAdminAuthenticated && unreadBookingsCount > 0 && adminViewHidden) {
                 badge.textContent = String(unreadBookingsCount);
                 badge.classList.remove('hidden');
             } else {
@@ -1371,9 +1383,14 @@
             };
 
             bookings.push(newBooking);
-            unreadBookingsCount += 1;
-            saveData(newBooking);
 
+            // زيادة عداد التنبيه وإطلاق الصوت فقط إذا كان الأدمن مسجّلاً دخوله على هذا الجهاز
+            if (isAdminAuthenticated) {
+                unreadBookingsCount += 1;
+                showLiveBookingAlert(newBooking);
+            }
+
+            saveData(newBooking);
             openBookingConfirmationModal(newBooking);
 
             selectedServiceIds = [];
@@ -1428,7 +1445,7 @@
             document.getElementById('booking-modal').classList.add('hidden');
         }
 
-        // إدارة الدخول إلى لوحة تحكم Dr. Barber
+        // إدارة الدخول إلى لوحة تحكم Dr. Barber (مقتصرة على الرمز السري الخاص بالأدمن)
         function handleAdminAccess() {
             const adminView = document.getElementById('view-admin');
             if (isAdminAuthenticated) {
@@ -1451,9 +1468,10 @@
         }
 
         function verifyAdminPin() {
-            const entered = document.getElementById('admin-pin-input').value;
+            const entered = document.getElementById('admin-pin-input').value.trim();
             if (entered === adminPin) {
                 isAdminAuthenticated = true;
+                sessionStorage.setItem('dr_barber_is_admin', 'true');
                 unreadBookingsCount = 0;
                 localStorage.setItem('dr_barber_unread_bookings', '0');
                 updateAdminBadge();
@@ -1469,6 +1487,9 @@
 
         function logoutAdmin() {
             isAdminAuthenticated = false;
+            sessionStorage.removeItem('dr_barber_is_admin');
+            dismissLiveBanner();
+            updateAdminBadge();
             document.getElementById('admin-logout-btn').classList.add('hidden');
             switchTab('client');
             showToast('تم تسجيل الخروج من لوحة الإدارة', 'success');
@@ -1506,8 +1527,9 @@
             }
         }
 
-        // إنهاء الجلسة (تحرير الموعد لبقية الزبائن وتسجيل اكتمال الجلسة)
+        // إنهاء الجلسة (تحرير الموعد لبقية الزبائن وتسجيل اكتمال الجلسة) — صلاحية أدمن فقط
         function completeSession(bookingId) {
+            if (!isAdminAuthenticated) return;
             const target = bookings.find(function(b) { return b.id === bookingId; });
             if (!target) return;
             target.status = 'completed';
@@ -1519,8 +1541,9 @@
             showToast('تم إنهاء الجلسة وتحرير الموعد لبقية الزبائن', 'success');
         }
 
-        // إلغاء وحذف حجز بالكامل
+        // إلغاء وحذف حجز بالكامل — صلاحية أدمن فقط
         function cancelBooking(bookingId) {
+            if (!isAdminAuthenticated) return;
             bookings = bookings.filter(function(b) { return b.id !== bookingId; });
             saveData(null);
             renderAdminBookings();
@@ -1531,6 +1554,7 @@
 
         // عرض حجوزات اليوم المحدد في لوحة الإدارة
         function renderAdminBookings() {
+            if (!isAdminAuthenticated) return;
             const filterDate = document.getElementById('admin-date-filter').value || selectedDate;
             const listEl = document.getElementById('admin-bookings-list');
             const countEl = document.getElementById('admin-day-bookings-count');
@@ -1581,8 +1605,9 @@
             });
         }
 
-        // إدارة ساعات العمل والعطلات
+        // إدارة ساعات العمل والعطلات — صلاحية أدمن فقط
         function addTimeSlot() {
+            if (!isAdminAuthenticated) return;
             const input = document.getElementById('new-slot-time');
             const val = input.value;
             if (!val) {
@@ -1603,6 +1628,7 @@
         }
 
         function removeTimeSlot(slot) {
+            if (!isAdminAuthenticated) return;
             timeSlots = timeSlots.filter(function(s) { return s !== slot; });
             if (selectedTimeSlot === slot) selectedTimeSlot = null;
             saveData(null);
@@ -1612,6 +1638,7 @@
         }
 
         function renderAdminSlots() {
+            if (!isAdminAuthenticated) return;
             const filterDate = document.getElementById('admin-date-filter').value || selectedDate;
             const listEl = document.getElementById('admin-slots-list');
             const blockBtn = document.getElementById('block-date-btn');
@@ -1634,6 +1661,7 @@
         }
 
         function toggleBlockDate() {
+            if (!isAdminAuthenticated) return;
             const filterDate = document.getElementById('admin-date-filter').value || selectedDate;
             const idx = blockedDates.indexOf(filterDate);
             if (idx === -1) {
@@ -1649,9 +1677,10 @@
             updateSummary();
         }
 
-        // إدارة الخدمات والأسعار
+        // إدارة الخدمات والأسعار — صلاحية أدمن فقط
         function addService(event) {
             event.preventDefault();
+            if (!isAdminAuthenticated) return;
             const name = document.getElementById('new-service-name').value.trim();
             const price = parseInt(document.getElementById('new-service-price').value, 10);
             const duration = parseInt(document.getElementById('new-service-duration').value, 10);
@@ -1677,6 +1706,7 @@
         }
 
         function toggleServiceActive(serviceId) {
+            if (!isAdminAuthenticated) return;
             const item = services.find(function(s) { return s.id === serviceId; });
             if (!item) return;
             item.active = !item.active;
@@ -1690,6 +1720,7 @@
         }
 
         function deleteService(serviceId) {
+            if (!isAdminAuthenticated) return;
             services = services.filter(function(s) { return s.id !== serviceId; });
             selectedServiceIds = selectedServiceIds.filter(function(id) { return id !== serviceId; });
             saveData(null);
@@ -1700,6 +1731,7 @@
         }
 
         function renderAdminServices() {
+            if (!isAdminAuthenticated) return;
             const listEl = document.getElementById('admin-services-list');
             listEl.innerHTML = '';
 
@@ -1721,8 +1753,9 @@
             });
         }
 
-        // حفظ رقم الواتساب وقناة المزامنة وتغيير الرمز السري
+        // حفظ رقم الواتساب وقناة المزامنة وتغيير الرمز السري — صلاحية أدمن فقط
         function saveWhatsappNumber() {
+            if (!isAdminAuthenticated) return;
             const val = document.getElementById('salon-whatsapp-input').value.trim();
             salonWhatsapp = val;
             localStorage.setItem('dr_barber_whatsapp', salonWhatsapp);
@@ -1731,6 +1764,7 @@
         }
 
         function saveSyncChannel() {
+            if (!isAdminAuthenticated) return;
             const val = document.getElementById('sync-channel-input').value.trim();
             syncChannel = val;
             localStorage.setItem('dr_barber_sync_channel', syncChannel);
@@ -1752,6 +1786,7 @@
         }
 
         function changeAdminPin() {
+            if (!isAdminAuthenticated) return;
             const newPin = document.getElementById('new-admin-pin').value.trim();
             if (newPin.length < 4) {
                 showToast('يجب أن يتكون الرمز السري من 4 خانات على الأقل', 'error');
@@ -1797,6 +1832,11 @@
             document.getElementById('admin-pin-input').addEventListener('keydown', function(e) {
                 if (e.key === 'Enter') verifyAdminPin();
             });
+
+            if (isAdminAuthenticated) {
+                document.getElementById('admin-logout-btn').classList.remove('hidden');
+                document.getElementById('admin-btn-text').textContent = 'لوحة الإدارة';
+            }
 
             updateAdminBadge();
             renderClientServices();
