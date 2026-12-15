@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Barber — نظام حجز المواعيد وإدارة الصالون</title>
+    <style>
+        /* متغيرات الألوان والتصميم الأساسي لصالون Dr. Barber */
+        :root {
+            --bg-main: #09090B;
+            --bg-card: #121216;
+            --bg-soft: #18181D;
+            --bg-input: #0E0E12;
+            --border-color: #27272A;
+            --gold: #FBBF24;
+            --gold-hover: #F59E0B;
+            --gold-dark: #B45309;
+            --text-main: #F4F4F5;
+            --text-muted: #A1A1AA;
+            --green: #10B981;
+            --red: #EF4444;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* الشريط العلوي */
+        header {
+            background-color: rgba(18, 18, 22, 0.94);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #09090B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+
+        .brand-title span {
+            color: var(--gold);
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* الأزرار العامة */
+        .btn {
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-admin {
+            background-color: var(--bg-soft);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        .btn-admin:hover,
+        .btn-admin.active {
+            background-color: var(--gold);
+            color: #09090B;
+            border-color: var(--gold);
+        }
+
+        .btn-logout {
+            background-color: rgba(239, 68, 68, 0.14);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .btn-logout:hover {
+            background-color: var(--red);
+            color: #FFFFFF;
+        }
+
+        .btn-complete {
+            background-color: rgba(16, 185, 129, 0.18);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-complete:hover {
+            background-color: var(--green);
+            color: #09090B;
+        }
+
+        .notif-badge {
+            background-color: var(--red);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        main {
+            flex: 1;
+            padding: 24px 16px 40px;
+        }
+
+        /* شريط الإشعار الفوري عند وصول حجز جديد */
+        .alert-banner {
+            background-color: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #A7F3D0;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        /* ترويسة واجهة الزبائن */
+        .hero {
+            text-align: center;
+            margin-bottom: 28px;
+            position: relative;
+            padding: 36px 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(251, 191, 36, 0.22);
+            background-color: rgba(18, 18, 22, 0.88);
+            overflow: hidden;
+        }
+
+        /* خلفية احترافية بتصميم مشط ومقص لصالون Dr. Barber */
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.14;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23FBBF24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- مقص حلاقة احترافي --%3E%3Cg transform='translate(28, 34) rotate(-24)'%3E%3Ccircle cx='14' cy='52' r='10'/%3E%3Ccircle cx='38' cy='52' r='10'/%3E%3Cpath d='M21 43 L34 6'/%3E%3Cpath d='M31 43 L18 6'/%3E%3C/g%3E%3C!-- مشط حلاقة احترافي --%3E%3Cg transform='translate(125, 30) rotate(22)'%3E%3Crect x='0' y='0' width='66' height='12' rx='3'/%3E%3Cpath d='M6 12v18 M12 12v18 M18 12v18 M24 12v18 M30 12v18 M36 12v18 M42 12v18 M48 12v18 M54 12v18 M60 12v18'/%3E%3C/g%3E%3C!-- مشط ومقص ثانوي في الأسفل --%3E%3Cg transform='translate(120, 128) rotate(-18)'%3E%3Crect x='0' y='0' width='62' height='11' rx='3'/%3E%3Cpath d='M6 11v16 M12 11v16 M18 11v16 M24 11v16 M30 11v16 M36 11v16 M42 11v16 M48 11v16 M54 11v16'/%3E%3C/g%3E%3Cg transform='translate(34, 132) rotate(28)'%3E%3Ccircle cx='13' cy='46' r='9'/%3E%3Ccircle cx='35' cy='46' r='9'/%3E%3Cpath d='M19 38 L31 4'/%3E%3Cpath d='M29 38 L17 4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-size: 220px 220px;
+            background-repeat: repeat;
+        }
+
+        .hero > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background-color: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .dot-live {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--green);
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+        }
+
+        .hero h1 span {
+            color: var(--gold);
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 14px;
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        /* شبكة الحجز */
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .booking-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+
+        .step-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+        }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background-color: rgba(251, 191, 36, 0.16);
+            color: var(--gold);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .step-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* بطاقات الخدمات */
+        .services-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .services-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .service-card {
+            background-color: var(--bg-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .service-card:hover {
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+
+        .service-card.selected {
+            border-color: var(--gold);
+            background-color: rgba(251, 191, 36, 0.1);
+            box-shadow: 0 0 0 1px var(--gold);
+        }
+
+        .service-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .service-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #FFFFFF;
+        }
+
+        .check-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 1px solid #52525B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .service-card.selected .check-box {
+            background-color: var(--gold);
+            border-color: var(--gold);
+            color: #09090B;
+        }
+
+        .service-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .service-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 8px;
+            font-size: 12px;
+        }
+
+        .service-price {
+            color: var(--gold);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        /* حقول الإدخال */
+        label {
+            display: block;
+            font-size: 13px;
+            color: #D4D4D8;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="date"],
+        input[type="time"],
+        input[type="password"] {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+        }
+
+        /* شبكة الأوقات */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .slot-btn {
+            padding: 9px 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-soft);
+            color: #E4E4E7;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .slot-btn:hover:not(:disabled) {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .slot-btn.selected {
+            background-color: var(--gold);
+            color: #09090B;
+            border-color: var(--gold);
+        }
+
+        .slot-btn:disabled {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #F87171;
+            border-color: rgba(239, 68, 68, 0.25);
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+
+        .closed-msg {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #FCA5A5;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        /* ملخص الحجز */
+        .summary-box {
+            background-color: var(--bg-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 14px 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            margin-top: 8px;
+            font-weight: 800;
+        }
+
+        .summary-total strong {
+            color: var(--gold);
+            font-size: 18px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-hover));
+            color: #09090B;
+            font-size: 15px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.22);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            filter: brightness(1.05);
+        }
+
+        .btn-whatsapp {
+            width: 100%;
+            padding: 11px;
+            background-color: var(--green);
+            color: #FFFFFF;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* لوحة الإدارة */
+        .admin-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 860px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background-color: var(--bg-soft);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+        }
+
+        .pill-btn {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: none;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pill-on {
+            background-color: rgba(16, 185, 129, 0.18);
+            color: var(--green);
+        }
+
+        .pill-off {
+            background-color: rgba(239, 68, 68, 0.18);
+            color: var(--red);
+        }
+
+        .booking-card {
+            background-color: var(--bg-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-badge {
+            background-color: rgba(251, 191, 36, 0.16);
+            color: var(--gold);
+            padding: 3px 8px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .session-active-tag {
+            background-color: rgba(251, 191, 36, 0.18);
+            color: var(--gold);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .session-done-tag {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* النوافذ المنبثقة */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.78);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 420px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        /* إشعارات Toast */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 70;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .toast.success {
+            background-color: #059669;
+        }
+
+        .toast.error {
+            background-color: #DC2626;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 18px 16px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- الشريط العلوي -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">✂</div>
+                <div>
+                    <div class="brand-title"><span dir="ltr">Dr. Barber</span></div>
+                    <div class="brand-sub">للحلاقة الرجالية والعناية الشخصية</div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button onclick="handleAdminAccess()" id="admin-lock-btn" class="btn btn-admin">
+                    <span>🔒</span>
+                    <span id="admin-btn-text">الإدارة</span>
+                    <span id="admin-notif-badge" class="notif-badge hidden">0</span>
+                </button>
+                <button onclick="logoutAdmin()" id="admin-logout-btn" class="btn btn-logout hidden">خروج</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- تنبيه فوري عند وصول حجز جديد -->
+        <div id="live-booking-banner" class="alert-banner hidden">
+            <span id="live-booking-banner-text"></span>
+            <button onclick="dismissLiveBanner()" class="alert-close" aria-label="إغلاق التنبيه">✕</button>
+        </div>
+
+        <!-- واجهة الزبائن -->
+        <section id="view-client">
+            <div class="hero">
+                <div class="badge">
+                    <span class="dot-live"></span>
+                    <span>الحجز الفوري متاح الآن في صالون Dr. Barber</span>
+                </div>
+                <h1>احجز دورك في <span dir="ltr">Dr. Barber</span></h1>
+                <p>اختر القصة أو الخدمة المناسبة لك، حدد اليوم والوقت المتاح، وأكد حجزك في ثوانٍ دون انتظار.</p>
+            </div>
+
+            <div class="booking-grid">
+                <!-- الخطوة 1: اختيار الخدمات -->
+                <div class="box">
+                    <div class="step-title">
+                        <span class="step-num">1</span>
+                        <span>اختر نوع القصة أو الخدمة</span>
+                    </div>
+                    <p class="step-desc">يمكنك اختيار أكثر من خدمة ليتم حساب الوقت والسعر الإجمالي تلقائياً.</p>
+                    <div id="client-services-list" class="services-list"></div>
+                </div>
+
+                <!-- الخطوة 2: اختيار الموعد وبيانات الحجز -->
+                <div class="box">
+                    <div class="step-title">
+                        <span class="step-num">2</span>
+                        <span>حدد الموعد وأكد حجزك</span>
+                    </div>
+                    <p class="step-desc">الموعد المحجوز يُغلق تلقائياً لبقية الزبائن حتى انتهاء الجلسة.</p>
+
+                    <form id="booking-form" onsubmit="submitBooking(event)">
+                        <div style="margin-bottom:14px;">
+                            <label for="booking-date">اختر التاريخ</label>
+                            <input type="date" id="booking-date" required>
+                        </div>
+
+                        <div style="margin-bottom:16px;">
+                            <label>الأوقات المتاحة</label>
+                            <div id="client-slots-grid" class="slots-grid"></div>
+                            <div id="day-closed-message" class="closed-msg hidden">
+                                عذراً، هذا اليوم مغلق أو لا توجد أوقات متاحة للحجز.
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom:12px;">
+                            <label for="client-name">الاسم الكامل</label>
+                            <input type="text" id="client-name" placeholder="مثال: سامر الأحمد" required>
+                        </div>
+
+                        <div style="margin-bottom:12px;">
+                            <label for="client-phone">رقم الموبايل</label>
+                            <input type="tel" id="client-phone" placeholder="09XXXXXXXX" required>
+                        </div>
+
+                        <div class="summary-box">
+                            <div class="summary-row">
+                                <span>الخدمات المختارة:</span>
+                                <span id="summary-services" style="color:#FFFFFF; font-weight:700;">لم يتم الاختيار</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>المدة التقديرية:</span>
+                                <span id="summary-duration">0 دقيقة</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>الموعد:</span>
+                                <span id="summary-datetime" style="color:var(--gold); font-weight:700;">لم يُحدد بعد</span>
+                            </div>
+                            <div class="summary-total">
+                                <span>الإجمالي المطلوب:</span>
+                                <strong id="summary-total">0 ل.س</strong>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="confirm-booking-btn" class="btn btn-submit" disabled>
+                            تأكيد الحجز الآن
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- لوحة تحكم صاحب الصالون (Dr. Barber) -->
+        <section id="view-admin" class="hidden">
+            <div class="admin-header">
+                <div>
+                    <h2 style="font-size:22px;">لوحة تحكم <span style="color:var(--gold);" dir="ltr">Dr. Barber</span></h2>
+                    <p style="font-size:13px; color:var(--text-muted);">إدارة المواعيد، إنهاء الجلسات، القصات والأسعار، ورقم الواتساب.</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <label for="admin-date-filter" style="margin:0;">جدول يوم:</label>
+                    <input type="date" id="admin-date-filter" style="width:auto;">
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                <!-- العمود الأيمن: حجوزات اليوم وإدارة المواعيد -->
+                <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div class="box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <h3 style="font-size:17px;">حجوزات اليوم المحدد</h3>
+                            <span id="admin-day-bookings-count" class="badge" style="margin:0;">0 حجوزات</span>
+                        </div>
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+                            عند حجز زبون لموعد معين، يُغلق الوقت تلقائياً أمام بقية الزبائن حتى تضغط <strong>"إنهاء الجلسة"</strong> أو تلغي الحجز.
+                        </p>
+                        <div id="admin-bookings-list"></div>
+                    </div>
+
+                    <div class="box">
+                        <h3 style="font-size:17px; margin-bottom:10px;">ساعات العمل لليوم المحدد</h3>
+                        <div style="display:flex; gap:8px; margin-bottom:12px;">
+                            <input type="time" id="new-slot-time">
+                            <button type="button" onclick="addTimeSlot()" class="btn" style="background:var(--gold); color:#09090B; padding:0 14px; white-space:nowrap;">+ إضافة ساعة</button>
+                        </div>
+                        <div id="admin-slots-list"></div>
+                        <button type="button" onclick="toggleBlockDate()" id="block-date-btn" class="btn btn-logout" style="width:100%; margin-top:10px;">
+                            إغلاق هذا اليوم كعطلة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- العمود الأيسر: المزامنة، الواتساب، القصات، والرمز السري -->
+                <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div class="box" style="border-color: rgba(251, 191, 36, 0.35);">
+                        <h3 style="color:var(--gold); font-size:16px; margin-bottom:6px;">المزامنة الفورية بين الأجهزة (اختياري)</h3>
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+                            لظهور الحجوزات في نفس اللحظة بين جهاز الزبون وموبايلك عبر الإنترنت، أدخل اسم قناة مجانية من ntfy.sh (مثال: <code>dr-barber-salon-99</code>).
+                        </p>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="sync-channel-input" dir="ltr" placeholder="dr-barber-salon-99">
+                            <button type="button" onclick="saveSyncChannel()" class="btn" style="background:var(--gold); color:#09090B; padding:0 14px;">ربط</button>
+                        </div>
+                        <p id="sync-status-text" style="font-size:11px; color:var(--text-muted); margin-top:8px;">
+                            الوضع الحالي: مزامنة فورية محلية وتبويبات المتصفح
+                        </p>
+                    </div>
+
+                    <div class="box" style="border-color: rgba(16, 185, 129, 0.4);">
+                        <h3 style="color:var(--green); font-size:16px; margin-bottom:6px;">رقم واتساب صالون Dr. Barber</h3>
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+                            أدخل رقم الواتساب مع مفتاح الدولة بدون علامة (+) ليتمكن الزبون من إرسال تفاصيل حجزه إليك مباشرة.
+                        </p>
+                        <div style="display:flex; gap:8px;">
+                            <input type="tel" id="salon-whatsapp-input" dir="ltr" placeholder="9639XXXXXXXX">
+                            <button type="button" onclick="saveWhatsappNumber()" class="btn" style="background:var(--green); color:#FFFFFF; padding:0 14px;">حفظ</button>
+                        </div>
+                    </div>
+
+                    <div class="box">
+                        <h3 style="font-size:17px; margin-bottom:12px;">إدارة القصات والخدمات والأسعار</h3>
+                        <form onsubmit="addService(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+                            <input type="text" id="new-service-name" placeholder="اسم القصة أو الخدمة" required style="grid-column:span 2;">
+                            <input type="number" id="new-service-price" placeholder="السعر (ل.س)" min="0" required>
+                            <input type="number" id="new-service-duration" placeholder="المدة (دقيقة)" min="5" value="30" required>
+                            <input type="text" id="new-service-desc" placeholder="وصف مختصر (اختياري)" style="grid-column:span 2;">
+                            <button type="submit" class="btn" style="grid-column:span 2; padding:10px; background:var(--gold); color:#09090B;">+ إضافة خدمة جديدة</button>
+                        </form>
+                        <div id="admin-services-list"></div>
+                    </div>
+
+                    <div class="box">
+                        <h3 style="font-size:16px; margin-bottom:8px;">تغيير الرمز السري للوحة الإدارة</h3>
+                        <div style="display:flex; gap:8px;">
+                            <input type="password" id="new-admin-pin" placeholder="رمز جديد (4 أرقام أو أكثر)">
+                            <button type="button" onclick="changeAdminPin()" class="btn btn-admin">تحديث الرمز</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة إدخال الرمز السري للإدارة -->
+    <div id="pin-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div style="font-size:34px; margin-bottom:8px;">🔐</div>
+            <h3 style="font-size:20px; margin-bottom:6px;">دخول إدارة <span dir="ltr">Dr. Barber</span></h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+                هذه الصفحة خاصة بصاحب الصالون. أدخل الرمز السري للمتابعة (الرمز الافتراضي: <strong>1234</strong>).
+            </p>
+            <input type="password" id="admin-pin-input" placeholder="أدخل الرمز السري" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:12px;">
+            <div style="display:flex; gap:8px;">
+                <button type="button" onclick="closePinModal()" class="btn btn-admin" style="flex:1; padding:10px;">إلغاء</button>
+                <button type="button" onclick="verifyAdminPin()" class="btn" style="flex:1; padding:10px; background:var(--gold); color:#09090B;">دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد الحجز للزبون -->
+    <div id="booking-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div style="font-size:36px; margin-bottom:8px;">✅</div>
+            <h3 style="font-size:20px; margin-bottom:6px;">تم تأكيد حجزك في <span dir="ltr">Dr. Barber</span></h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+                تم حجز موعدك وقفل الوقت لبقية الزبائن حتى انتهاء الجلسة.
+            </p>
+            <div id="modal-booking-details" style="background:var(--bg-soft); border:1px solid var(--border-color); border-radius:12px; padding:12px; text-align:right; font-size:13px; line-height:1.9;"></div>
+            <a id="whatsapp-share-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp hidden" style="text-decoration:none;">
+                إرسال تفاصيل الحجز إلى واتساب الصالون
+            </a>
+            <button type="button" onclick="closeBookingModal()" class="btn btn-admin" style="width:100%; padding:10px; margin-top:10px;">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div id="toast-container"></div>
+
+    <footer>
+        صالون <strong style="color:var(--gold);" dir="ltr">Dr. Barber</strong> للحلاقة الرجالية والعناية الشخصية — جميع الحقوق محفوظة
+    </footer>
+
+    <script>
+        // البيانات الافتراضية للخدمات وساعات العمل
+        const DEFAULT_SERVICES = [
+            { id: 1, name: 'قص شعر كلاسيك / عصري', price: 25000, duration: 30, desc: 'قص احترافي حسب شكل الوجه مع غسيل وتصفيف', active: true },
+            { id: 2, name: 'تحديد وتهذيب اللحية', price: 15000, duration: 20, desc: 'تحديد دقيق بالشفرة مع زيت مرطب ومنعّم', active: true },
+            { id: 3, name: 'بكج ملكي كامل (شعر + لحية)', price: 35000, duration: 45, desc: 'حلاقة متكاملة + بخار ومنشفة ساخنة + ماسك وجه', active: true },
+            { id: 4, name: 'تنظيف بشرة وعناية بالوجه', price: 20000, duration: 30, desc: 'إزالة الشوائب وترطيب عميق مناسب للرجال', active: true }
+        ];
+
+        const DEFAULT_SLOTS = [
+            '10:00', '10:45', '11:30', '12:15',
+            '13:00', '16:00', '16:45', '17:30',
+            '18:15', '19:00', '19:45', '20:30'
+        ];
+
+        // تحميل البيانات المخزنة بأمان
+        function loadJsonStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        let services = loadJsonStorage('dr_barber_services', DEFAULT_SERVICES);
+        let timeSlots = loadJsonStorage('dr_barber_slots', DEFAULT_SLOTS);
+        let blockedDates = loadJsonStorage('dr_barber_blocked_dates', []);
+        let bookings = loadJsonStorage('dr_barber_bookings', []);
+        let salonWhatsapp = localStorage.getItem('dr_barber_whatsapp') || '';
+        let syncChannel = localStorage.getItem('dr_barber_sync_channel') || '';
+        let adminPin = localStorage.getItem('dr_barber_admin_pin') || '1234';
+        let unreadBookingsCount = parseInt(localStorage.getItem('dr_barber_unread_bookings') || '0', 10) || 0;
+
+        let isAdminAuthenticated = false;
+        let selectedServiceIds = [];
+        let selectedDate = getTodayISO();
+        let selectedTimeSlot = null;
+        let lastSeenRemoteTimestamp = Date.now();
+
+        // قناة مزامنة فورية بين التبويبات المفتوحة في نفس المتصفح
+        const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('dr_barber_live_channel') : null;
+        if (localChannel) {
+            localChannel.onmessage = function(event) {
+                if (event.data && event.data.type === 'STATE_SYNC') {
+                    applyRemoteState(event.data.payload, event.data.newBooking || null);
+                }
+            };
+        }
+
+        // مراقبة تغييرات localStorage عبر النوافذ الأخرى
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'dr_barber_bookings' || event.key === 'dr_barber_slots' || event.key === 'dr_barber_blocked_dates') {
+                bookings = loadJsonStorage('dr_barber_bookings', []);
+                timeSlots = loadJsonStorage('dr_barber_slots', DEFAULT_SLOTS);
+                blockedDates = loadJsonStorage('dr_barber_blocked_dates', []);
+                renderClientTimeSlots();
+                updateSummary();
+                updateAdminBadge();
+                if (isAdminAuthenticated) {
+                    renderAdminBookings();
+                    renderAdminSlots();
+                }
+            }
+        });
+
+        function getTodayISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return year + '-' + month + '-' + day;
+        }
+
+        function formatPrice(amount) {
+            return Number(amount || 0).toLocaleString('ar-SY') + ' ل.س';
+        }
+
+        function formatTime12h(time24) {
+            const parts = String(time24).split(':');
+            let hour = parseInt(parts[0], 10);
+            const minute = parts[1] || '00';
+            const period = hour >= 12 ? 'م' : 'ص';
+            hour = hour % 12;
+            if (hour === 0) hour = 12;
+            return hour + ':' + minute + ' ' + period;
+        }
+
+        // صوت تنبيه لطيف عند وصول حجز جديد
+        function playNotificationSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.36);
+            } catch (e) {
+                // تجاهل خطأ الصوت إذا لم يتفاعل المستخدم بعد مع الصفحة
+            }
+        }
+
+        // إشعارات منبثقة سريعة
+        function showToast(message, type) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + (type === 'error' ? 'error' : 'success');
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(function() {
+                toast.remove();
+            }, 3400);
+        }
+
+        function showLiveBookingAlert(booking) {
+            const banner = document.getElementById('live-booking-banner');
+            const textEl = document.getElementById('live-booking-banner-text');
+            textEl.textContent = '🔔 حجز جديد في Dr. Barber: ' + booking.clientName + ' (' + booking.date + ' - ' + formatTime12h(booking.time) + ') — تم قفل الوقت حتى إنهاء الجلسة.';
+            banner.classList.remove('hidden');
+            playNotificationSound();
+        }
+
+        function dismissLiveBanner() {
+            document.getElementById('live-booking-banner').classList.add('hidden');
+        }
+
+        // حفظ الحالة وبثها لحظياً
+        function saveData(newBookingForAlert) {
+            try {
+                localStorage.setItem('dr_barber_services', JSON.stringify(services));
+                localStorage.setItem('dr_barber_slots', JSON.stringify(timeSlots));
+                localStorage.setItem('dr_barber_blocked_dates', JSON.stringify(blockedDates));
+                localStorage.setItem('dr_barber_bookings', JSON.stringify(bookings));
+                localStorage.setItem('dr_barber_unread_bookings', String(unreadBookingsCount));
+            } catch (err) {
+                showToast('تعذر حفظ البيانات في المتصفح', 'error');
+            }
+
+            const payload = {
+                services: services,
+                timeSlots: timeSlots,
+                blockedDates: blockedDates,
+                bookings: bookings,
+                updatedAt: Date.now()
+            };
+
+            if (localChannel) {
+                localChannel.postMessage({
+                    type: 'STATE_SYNC',
+                    payload: payload,
+                    newBooking: newBookingForAlert || null
+                });
+            }
+
+            if (syncChannel) {
+                publishToRemoteChannel(payload, newBookingForAlert || null);
+            }
+        }
+
+        // إرسال التحديث لقناة المزامنة السحابية الاختيارية (ntfy.sh)
+        function publishToRemoteChannel(payload, newBooking) {
+            const cleanChannel = syncChannel.trim();
+            if (!cleanChannel) return;
+            fetch('https://ntfy.sh/' + encodeURIComponent(cleanChannel), {
+                method: 'POST',
+                body: JSON.stringify({
+                    source: 'dr_barber_app',
+                    payload: payload,
+                    newBooking: newBooking
+                })
+            }).catch(function() {
+                // تجاهل أخطاء الشبكة المؤقتة
+            });
+        }
+
+        // استقبال تحديث من جهاز آخر
+        function applyRemoteState(payload, newBooking) {
+            if (!payload || !Array.isArray(payload.bookings)) return;
+            if (payload.updatedAt && payload.updatedAt <= lastSeenRemoteTimestamp) return;
+            lastSeenRemoteTimestamp = payload.updatedAt || Date.now();
+
+            const previousActiveCount = bookings.filter(function(b) { return b.status !== 'completed'; }).length;
+            services = Array.isArray(payload.services) ? payload.services : services;
+            timeSlots = Array.isArray(payload.timeSlots) ? payload.timeSlots : timeSlots;
+            blockedDates = Array.isArray(payload.blockedDates) ? payload.blockedDates : blockedDates;
+            bookings = payload.bookings;
+
+            localStorage.setItem('dr_barber_services', JSON.stringify(services));
+            localStorage.setItem('dr_barber_slots', JSON.stringify(timeSlots));
+            localStorage.setItem('dr_barber_blocked_dates', JSON.stringify(blockedDates));
+            localStorage.setItem('dr_barber_bookings', JSON.stringify(bookings));
+
+            const currentActiveCount = bookings.filter(function(b) { return b.status !== 'completed'; }).length;
+            if (newBooking || currentActiveCount > previousActiveCount) {
+                unreadBookingsCount += 1;
+                localStorage.setItem('dr_barber_unread_bookings', String(unreadBookingsCount));
+                showLiveBookingAlert(newBooking || bookings[bookings.length - 1]);
+            }
+
+            if (selectedTimeSlot && isSlotLocked(selectedDate, selectedTimeSlot)) {
+                selectedTimeSlot = null;
+            }
+
+            updateAdminBadge();
+            renderClientServices();
+            renderClientTimeSlots();
+            updateSummary();
+
+            if (isAdminAuthenticated) {
+                renderAdminBookings();
+                renderAdminSlots();
+                renderAdminServices();
+            }
+        }
+
+        // استطلاع دوري للقناة السحابية إذا تم تفعيلها
+        function pollRemoteChannel() {
+            const cleanChannel = (syncChannel || '').trim();
+            if (!cleanChannel) return;
+            fetch('https://ntfy.sh/' + encodeURIComponent(cleanChannel) + '/json?poll=1&since=5m')
+                .then(function(res) { return res.text(); })
+                .then(function(rawText) {
+                    const lines = rawText.trim().split('\n').filter(Boolean);
+                    for (let i = 0; i < lines.length; i++) {
+                        try {
+                            const wrapper = JSON.parse(lines[i]);
+                            if (!wrapper.message) continue;
+                            const msg = JSON.parse(wrapper.message);
+                            if (msg && msg.source === 'dr_barber_app' && msg.payload) {
+                                applyRemoteState(msg.payload, msg.newBooking || null);
+                            }
+                        } catch (e) {
+                            // تجاهل الأسطر غير القابلة للتحليل
+                        }
+                    }
+                })
+                .catch(function() {
+                    // تجاهل انقطاع الاتصال المؤقت
+                });
+        }
+
+        function updateAdminBadge() {
+            const badge = document.getElementById('admin-notif-badge');
+            if (!badge) return;
+            if (unreadBookingsCount > 0 && !isAdminAuthenticated) {
+                badge.textContent = String(unreadBookingsCount);
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // التحقق مما إذا كان الموعد مقفلاً حالياً (محجوز وجلسته لم تنتهِ بعد)
+        function isSlotLocked(dateStr, timeStr) {
+            return bookings.some(function(b) {
+                return b.date === dateStr && b.time === timeStr && b.status !== 'completed';
+            });
+        }
+
+        // واجهة الزبائن: عرض الخدمات
+        function renderClientServices() {
+            const container = document.getElementById('client-services-list');
+            container.innerHTML = '';
+
+            const activeServices = services.filter(function(s) { return s.active; });
+            if (activeServices.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">لا توجد خدمات متاحة حالياً.</p>';
+                return;
+            }
+
+            activeServices.forEach(function(service) {
+                const isSelected = selectedServiceIds.indexOf(service.id) !== -1;
+                const card = document.createElement('div');
+                card.className = 'service-card' + (isSelected ? ' selected' : '');
+                card.onclick = function() { toggleServiceSelection(service.id); };
+
+                card.innerHTML =
+                    '<div>' +
+                        '<div class="service-top">' +
+                            '<div class="service-name">' + escapeHtml(service.name) + '</div>' +
+                            '<div class="check-box">' + (isSelected ? '✓' : '') + '</div>' +
+                        '</div>' +
+                        '<div class="service-desc">' + escapeHtml(service.desc || '') + '</div>' +
+                    '</div>' +
+                    '<div class="service-meta">' +
+                        '<span>⏱ ' + service.duration + ' دقيقة</span>' +
+                        '<span class="service-price">' + formatPrice(service.price) + '</span>' +
+                    '</div>';
+
+                container.appendChild(card);
+            });
+        }
+
+        function toggleServiceSelection(serviceId) {
+            const idx = selectedServiceIds.indexOf(serviceId);
+            if (idx === -1) {
+                selectedServiceIds.push(serviceId);
+            } else {
+                selectedServiceIds.splice(idx, 1);
+            }
+            renderClientServices();
+            updateSummary();
+        }
+
+        // واجهة الزبائن: عرض الأوقات المتاحة
+        function renderClientTimeSlots() {
+            const grid = document.getElementById('client-slots-grid');
+            const closedMsg = document.getElementById('day-closed-message');
+            grid.innerHTML = '';
+
+            const isBlocked = blockedDates.indexOf(selectedDate) !== -1;
+            if (isBlocked || timeSlots.length === 0) {
+                closedMsg.classList.remove('hidden');
+                selectedTimeSlot = null;
+                updateSummary();
+                return;
+            }
+
+            closedMsg.classList.add('hidden');
+            const sortedSlots = timeSlots.slice().sort();
+
+            sortedSlots.forEach(function(slot) {
+                const locked = isSlotLocked(selectedDate, slot);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'slot-btn' + (selectedTimeSlot === slot && !locked ? ' selected' : '');
+                btn.disabled = locked;
+                btn.textContent = locked ? (formatTime12h(slot) + ' (محجوز)') : formatTime12h(slot);
+
+                if (!locked) {
+                    btn.onclick = function() {
+                        selectedTimeSlot = slot;
+                        renderClientTimeSlots();
+                        updateSummary();
+                    };
+                }
+
+                grid.appendChild(btn);
+            });
+        }
+
+        // تحديث ملخص الحجز
+        function updateSummary() {
+            const chosenServices = services.filter(function(s) {
+                return s.active && selectedServiceIds.indexOf(s.id) !== -1;
+            });
+
+            const totalPrice = chosenServices.reduce(function(sum, s) { return sum + Number(s.price || 0); }, 0);
+            const totalDuration = chosenServices.reduce(function(sum, s) { return sum + Number(s.duration || 0); }, 0);
+
+            document.getElementById('summary-services').textContent =
+                chosenServices.length > 0
+                    ? chosenServices.map(function(s) { return s.name; }).join(' + ')
+                    : 'لم يتم الاختيار';
+
+            document.getElementById('summary-duration').textContent = totalDuration + ' دقيقة';
+            document.getElementById('summary-total').textContent = formatPrice(totalPrice);
+
+            document.getElementById('summary-datetime').textContent =
+                (selectedDate && selectedTimeSlot)
+                    ? (selectedDate + ' — ' + formatTime12h(selectedTimeSlot))
+                    : 'لم يُحدد بعد';
+
+            const btn = document.getElementById('confirm-booking-btn');
+            btn.disabled = !(chosenServices.length > 0 && selectedDate && selectedTimeSlot);
+        }
+
+        // تنفيذ الحجز وقفل الموعد فوراً للجميع
+        function submitBooking(event) {
+            event.preventDefault();
+
+            const chosenServices = services.filter(function(s) {
+                return s.active && selectedServiceIds.indexOf(s.id) !== -1;
+            });
+
+            const clientName = document.getElementById('client-name').value.trim();
+            const clientPhone = document.getElementById('client-phone').value.trim();
+
+            if (chosenServices.length === 0 || !selectedDate || !selectedTimeSlot || !clientName || !clientPhone) {
+                showToast('يرجى إكمال جميع بيانات الحجز واختيار الخدمة والموعد', 'error');
+                return;
+            }
+
+            if (isSlotLocked(selectedDate, selectedTimeSlot)) {
+                showToast('عذراً، تم حجز هذا الموعد للتو من قبل زبون آخر. اختر وقتاً آخر.', 'error');
+                selectedTimeSlot = null;
+                renderClientTimeSlots();
+                updateSummary();
+                return;
+            }
+
+            const totalPrice = chosenServices.reduce(function(sum, s) { return sum + Number(s.price || 0); }, 0);
+
+            const newBooking = {
+                id: Date.now(),
+                clientName: clientName,
+                clientPhone: clientPhone,
+                date: selectedDate,
+                time: selectedTimeSlot,
+                status: 'active',
+                services: chosenServices.map(function(s) { return { name: s.name, price: s.price }; }),
+                totalPrice: totalPrice,
+                createdAt: new Date().toISOString()
+            };
+
+            bookings.push(newBooking);
+            unreadBookingsCount += 1;
+            saveData(newBooking);
+
+            openBookingConfirmationModal(newBooking);
+
+            selectedServiceIds = [];
+            selectedTimeSlot = null;
+            document.getElementById('booking-form').reset();
+            document.getElementById('booking-date').value = selectedDate;
+
+            renderClientServices();
+            renderClientTimeSlots();
+            updateSummary();
+            updateAdminBadge();
+
+            if (isAdminAuthenticated) {
+                renderAdminBookings();
+            }
+        }
+
+        function openBookingConfirmationModal(booking) {
+            const servicesNames = booking.services.map(function(s) { return s.name; }).join(' + ');
+            document.getElementById('modal-booking-details').innerHTML =
+                '<div><strong>الصالون:</strong> <span dir="ltr">Dr. Barber</span></div>' +
+                '<div><strong>الاسم:</strong> ' + escapeHtml(booking.clientName) + '</div>' +
+                '<div><strong>الموبايل:</strong> ' + escapeHtml(booking.clientPhone) + '</div>' +
+                '<div><strong>التاريخ:</strong> ' + escapeHtml(booking.date) + '</div>' +
+                '<div><strong>الوقت:</strong> ' + formatTime12h(booking.time) + '</div>' +
+                '<div><strong>الخدمات:</strong> ' + escapeHtml(servicesNames) + '</div>' +
+                '<div><strong>الإجمالي:</strong> <span style="color:var(--gold); font-weight:800;">' + formatPrice(booking.totalPrice) + '</span></div>';
+
+            const waBtn = document.getElementById('whatsapp-share-link');
+            const cleanPhone = (salonWhatsapp || '').replace(/[^\d]/g, '');
+
+            if (cleanPhone.length >= 8) {
+                const msg =
+                    'مرحباً Dr. Barber، أود تأكيد حجزي:\n' +
+                    '👤 الاسم: ' + booking.clientName + '\n' +
+                    '📱 الموبايل: ' + booking.clientPhone + '\n' +
+                    '📅 التاريخ: ' + booking.date + '\n' +
+                    '⏰ الساعة: ' + formatTime12h(booking.time) + '\n' +
+                    '✂️ الخدمات: ' + servicesNames + '\n' +
+                    '💰 الإجمالي: ' + formatPrice(booking.totalPrice);
+
+                waBtn.href = 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg);
+                waBtn.classList.remove('hidden');
+            } else {
+                waBtn.classList.add('hidden');
+            }
+
+            document.getElementById('booking-modal').classList.remove('hidden');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+        }
+
+        // إدارة الدخول إلى لوحة تحكم Dr. Barber
+        function handleAdminAccess() {
+            const adminView = document.getElementById('view-admin');
+            if (isAdminAuthenticated) {
+                const isHidden = adminView.classList.contains('hidden');
+                switchTab(isHidden ? 'admin' : 'client');
+            } else {
+                openPinModal();
+            }
+        }
+
+        function openPinModal() {
+            const input = document.getElementById('admin-pin-input');
+            input.value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            setTimeout(function() { input.focus(); }, 100);
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPin() {
+            const entered = document.getElementById('admin-pin-input').value;
+            if (entered === adminPin) {
+                isAdminAuthenticated = true;
+                unreadBookingsCount = 0;
+                localStorage.setItem('dr_barber_unread_bookings', '0');
+                updateAdminBadge();
+                closePinModal();
+                document.getElementById('admin-logout-btn').classList.remove('hidden');
+                switchTab('admin');
+                showToast('تم فتح لوحة تحكم Dr. Barber بنجاح', 'success');
+            } else {
+                showToast('الرمز السري غير صحيح', 'error');
+                document.getElementById('admin-pin-input').value = '';
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            document.getElementById('admin-logout-btn').classList.add('hidden');
+            switchTab('client');
+            showToast('تم تسجيل الخروج من لوحة الإدارة', 'success');
+        }
+
+        function switchTab(tabName) {
+            const clientView = document.getElementById('view-client');
+            const adminView = document.getElementById('view-admin');
+            const lockBtn = document.getElementById('admin-lock-btn');
+            const btnText = document.getElementById('admin-btn-text');
+
+            if (tabName === 'client') {
+                clientView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                lockBtn.classList.remove('active');
+                btnText.textContent = isAdminAuthenticated ? 'لوحة الإدارة' : 'الإدارة';
+                renderClientServices();
+                renderClientTimeSlots();
+                updateSummary();
+                updateAdminBadge();
+            } else if (tabName === 'admin' && isAdminAuthenticated) {
+                unreadBookingsCount = 0;
+                localStorage.setItem('dr_barber_unread_bookings', '0');
+                updateAdminBadge();
+                clientView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                lockBtn.classList.add('active');
+                btnText.textContent = 'واجهة الزبائن';
+                document.getElementById('salon-whatsapp-input').value = salonWhatsapp;
+                document.getElementById('sync-channel-input').value = syncChannel;
+                updateSyncStatusText();
+                renderAdminBookings();
+                renderAdminSlots();
+                renderAdminServices();
+            }
+        }
+
+        // إنهاء الجلسة (تحرير الموعد لبقية الزبائن وتسجيل اكتمال الجلسة)
+        function completeSession(bookingId) {
+            const target = bookings.find(function(b) { return b.id === bookingId; });
+            if (!target) return;
+            target.status = 'completed';
+            target.completedAt = new Date().toISOString();
+            saveData(null);
+            renderAdminBookings();
+            renderClientTimeSlots();
+            updateSummary();
+            showToast('تم إنهاء الجلسة وتحرير الموعد لبقية الزبائن', 'success');
+        }
+
+        // إلغاء وحذف حجز بالكامل
+        function cancelBooking(bookingId) {
+            bookings = bookings.filter(function(b) { return b.id !== bookingId; });
+            saveData(null);
+            renderAdminBookings();
+            renderClientTimeSlots();
+            updateSummary();
+            showToast('تم إلغاء الحجز وإتاحة الموعد', 'success');
+        }
+
+        // عرض حجوزات اليوم المحدد في لوحة الإدارة
+        function renderAdminBookings() {
+            const filterDate = document.getElementById('admin-date-filter').value || selectedDate;
+            const listEl = document.getElementById('admin-bookings-list');
+            const countEl = document.getElementById('admin-day-bookings-count');
+
+            const dayBookings = bookings
+                .filter(function(b) { return b.date === filterDate; })
+                .sort(function(a, b) { return String(a.time).localeCompare(String(b.time)); });
+
+            countEl.textContent = dayBookings.length + (dayBookings.length === 1 ? ' حجز' : ' حجوزات');
+            listEl.innerHTML = '';
+
+            if (dayBookings.length === 0) {
+                listEl.innerHTML = '<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:12px;">لا توجد حجوزات في هذا اليوم.</p>';
+                return;
+            }
+
+            dayBookings.forEach(function(b) {
+                const isCompleted = b.status === 'completed';
+                const card = document.createElement('div');
+                card.className = 'booking-card';
+
+                const servicesText = (b.services || []).map(function(s) { return s.name; }).join(' + ');
+                const statusBadge = isCompleted
+                    ? '<span class="session-done-tag">✓ منتهية</span>'
+                    : '<span class="session-active-tag">● قيد التنفيذ (الموعد مقفل)</span>';
+
+                const completeBtn = !isCompleted
+                    ? '<button type="button" onclick="completeSession(' + b.id + ')" class="btn btn-complete">إنهاء الجلسة</button>'
+                    : '';
+
+                card.innerHTML =
+                    '<div>' +
+                        '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">' +
+                            '<span class="time-badge">' + formatTime12h(b.time) + '</span>' +
+                            '<strong>' + escapeHtml(b.clientName) + '</strong>' +
+                            '<span style="color:var(--text-muted); font-size:12px;">(' + escapeHtml(b.clientPhone) + ')</span>' +
+                            statusBadge +
+                        '</div>' +
+                        '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(servicesText) + '</div>' +
+                        '<div style="font-size:12px; color:var(--gold); font-weight:700; margin-top:2px;">' + formatPrice(b.totalPrice) + '</div>' +
+                    '</div>' +
+                    '<div style="display:flex; gap:6px; align-items:center;">' +
+                        completeBtn +
+                        '<button type="button" onclick="cancelBooking(' + b.id + ')" class="pill-btn pill-off">إلغاء</button>' +
+                    '</div>';
+
+                listEl.appendChild(card);
+            });
+        }
+
+        // إدارة ساعات العمل والعطلات
+        function addTimeSlot() {
+            const input = document.getElementById('new-slot-time');
+            const val = input.value;
+            if (!val) {
+                showToast('اختر ساعة أولاً', 'error');
+                return;
+            }
+            if (timeSlots.indexOf(val) !== -1) {
+                showToast('هذه الساعة مضافة مسبقاً', 'error');
+                return;
+            }
+            timeSlots.push(val);
+            timeSlots.sort();
+            saveData(null);
+            input.value = '';
+            renderAdminSlots();
+            renderClientTimeSlots();
+            showToast('تمت إضافة الساعة الجديدة', 'success');
+        }
+
+        function removeTimeSlot(slot) {
+            timeSlots = timeSlots.filter(function(s) { return s !== slot; });
+            if (selectedTimeSlot === slot) selectedTimeSlot = null;
+            saveData(null);
+            renderAdminSlots();
+            renderClientTimeSlots();
+            updateSummary();
+        }
+
+        function renderAdminSlots() {
+            const filterDate = document.getElementById('admin-date-filter').value || selectedDate;
+            const listEl = document.getElementById('admin-slots-list');
+            const blockBtn = document.getElementById('block-date-btn');
+            listEl.innerHTML = '';
+
+            const isBlocked = blockedDates.indexOf(filterDate) !== -1;
+            blockBtn.textContent = isBlocked ? 'إلغاء إغلاق هذا اليوم (فتح الحجز)' : 'إغلاق هذا اليوم كعطلة';
+
+            timeSlots.slice().sort().forEach(function(slot) {
+                const locked = isSlotLocked(filterDate, slot);
+                const row = document.createElement('div');
+                row.className = 'admin-item';
+                row.innerHTML =
+                    '<span><strong>' + formatTime12h(slot) + '</strong> ' +
+                        (locked ? '<span style="color:var(--gold); font-size:11px;">(مشغول حالياً)</span>' : '<span style="color:var(--text-muted); font-size:11px;">(متاح)</span>') +
+                    '</span>' +
+                    '<button type="button" onclick="removeTimeSlot(\'' + slot + '\')" class="pill-btn pill-off">حذف</button>';
+                listEl.appendChild(row);
+            });
+        }
+
+        function toggleBlockDate() {
+            const filterDate = document.getElementById('admin-date-filter').value || selectedDate;
+            const idx = blockedDates.indexOf(filterDate);
+            if (idx === -1) {
+                blockedDates.push(filterDate);
+                showToast('تم إغلاق يوم ' + filterDate + ' أمام الحجوزات', 'success');
+            } else {
+                blockedDates.splice(idx, 1);
+                showToast('تم فتح الحجز في يوم ' + filterDate, 'success');
+            }
+            saveData(null);
+            renderAdminSlots();
+            renderClientTimeSlots();
+            updateSummary();
+        }
+
+        // إدارة الخدمات والأسعار
+        function addService(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-service-name').value.trim();
+            const price = parseInt(document.getElementById('new-service-price').value, 10);
+            const duration = parseInt(document.getElementById('new-service-duration').value, 10);
+            const desc = document.getElementById('new-service-desc').value.trim();
+
+            if (!name || isNaN(price) || isNaN(duration)) return;
+
+            services.push({
+                id: Date.now(),
+                name: name,
+                price: price,
+                duration: duration,
+                desc: desc || 'خدمة عناية وحلاقة في Dr. Barber',
+                active: true
+            });
+
+            saveData(null);
+            event.target.reset();
+            document.getElementById('new-service-duration').value = '30';
+            renderAdminServices();
+            renderClientServices();
+            showToast('تمت إضافة الخدمة بنجاح', 'success');
+        }
+
+        function toggleServiceActive(serviceId) {
+            const item = services.find(function(s) { return s.id === serviceId; });
+            if (!item) return;
+            item.active = !item.active;
+            if (!item.active) {
+                selectedServiceIds = selectedServiceIds.filter(function(id) { return id !== serviceId; });
+            }
+            saveData(null);
+            renderAdminServices();
+            renderClientServices();
+            updateSummary();
+        }
+
+        function deleteService(serviceId) {
+            services = services.filter(function(s) { return s.id !== serviceId; });
+            selectedServiceIds = selectedServiceIds.filter(function(id) { return id !== serviceId; });
+            saveData(null);
+            renderAdminServices();
+            renderClientServices();
+            updateSummary();
+            showToast('تم حذف الخدمة', 'success');
+        }
+
+        function renderAdminServices() {
+            const listEl = document.getElementById('admin-services-list');
+            listEl.innerHTML = '';
+
+            services.forEach(function(s) {
+                const row = document.createElement('div');
+                row.className = 'admin-item';
+                row.innerHTML =
+                    '<div>' +
+                        '<strong>' + escapeHtml(s.name) + '</strong> ' +
+                        '<span style="color:var(--gold); font-size:12px; font-weight:700;">(' + formatPrice(s.price) + ' • ' + s.duration + ' د)</span>' +
+                    '</div>' +
+                    '<div style="display:flex; gap:6px;">' +
+                        '<button type="button" onclick="toggleServiceActive(' + s.id + ')" class="pill-btn ' + (s.active ? 'pill-on' : 'pill-off') + '">' +
+                            (s.active ? 'مفعّلة' : 'معطّلة') +
+                        '</button>' +
+                        '<button type="button" onclick="deleteService(' + s.id + ')" class="pill-btn pill-off">حذف</button>' +
+                    '</div>';
+                listEl.appendChild(row);
+            });
+        }
+
+        // حفظ رقم الواتساب وقناة المزامنة وتغيير الرمز السري
+        function saveWhatsappNumber() {
+            const val = document.getElementById('salon-whatsapp-input').value.trim();
+            salonWhatsapp = val;
+            localStorage.setItem('dr_barber_whatsapp', salonWhatsapp);
+            showToast('تم حفظ رقم واتساب Dr. Barber بنجاح', 'success');
+        }
+
+        function saveSyncChannel() {
+            const val = document.getElementById('sync-channel-input').value.trim();
+            syncChannel = val;
+            localStorage.setItem('dr_barber_sync_channel', syncChannel);
+            updateSyncStatusText();
+            if (syncChannel) {
+                pollRemoteChannel();
+                showToast('تم ربط قناة المزامنة الفورية: ' + syncChannel, 'success');
+            } else {
+                showToast('تم إيقاف المزامنة السحابية والاعتماد على المزامنة المحلية', 'success');
+            }
+        }
+
+        function updateSyncStatusText() {
+            const el = document.getElementById('sync-status-text');
+            if (!el) return;
+            el.textContent = syncChannel
+                ? ('الوضع الحالي: متصل بقناة المزامنة السحابية (' + syncChannel + ')')
+                : 'الوضع الحالي: مزامنة فورية محلية وتبويبات المتصفح';
+        }
+
+        function changeAdminPin() {
+            const newPin = document.getElementById('new-admin-pin').value.trim();
+            if (newPin.length < 4) {
+                showToast('يجب أن يتكون الرمز السري من 4 خانات على الأقل', 'error');
+                return;
+            }
+            adminPin = newPin;
+            localStorage.setItem('dr_barber_admin_pin', adminPin);
+            document.getElementById('new-admin-pin').value = '';
+            showToast('تم تحديث الرمز السري للإدارة بنجاح', 'success');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = getTodayISO();
+            selectedDate = today;
+
+            const dateInput = document.getElementById('booking-date');
+            dateInput.value = today;
+            dateInput.min = today;
+            dateInput.addEventListener('change', function() {
+                selectedDate = this.value || today;
+                selectedTimeSlot = null;
+                renderClientTimeSlots();
+                updateSummary();
+            });
+
+            const adminFilter = document.getElementById('admin-date-filter');
+            adminFilter.value = today;
+            adminFilter.addEventListener('change', function() {
+                renderAdminBookings();
+                renderAdminSlots();
+            });
+
+            document.getElementById('admin-pin-input').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') verifyAdminPin();
+            });
+
+            updateAdminBadge();
+            renderClientServices();
+            renderClientTimeSlots();
+            updateSummary();
+
+            if (syncChannel) {
+                pollRemoteChannel();
+                setInterval(pollRemoteChannel, 6000);
+            }
+        });
+    </script>
+</body>
+</html>
