@@ -896,7 +896,7 @@
                     <div class="box">
                         <h3 style="font-size:16px; margin-bottom:8px;">تغيير الرمز السري للوحة الإدارة</h3>
                         <div style="display:flex; gap:8px;">
-                            <input type="password" id="new-admin-pin" placeholder="رمز جديد (4 أرقام أو أكثر)">
+                            <input type="password" id="new-admin-pin" placeholder="رمز جديد (3 أرقام أو أكثر)">
                             <button type="button" onclick="changeAdminPin()" class="btn btn-admin">تحديث الرمز</button>
                         </div>
                     </div>
@@ -946,9 +946,9 @@
 
     <script>
         // إعدادات الربط المباشر والرمز السري الخاص بصاحب الصالون
-        const DEFAULT_ADMIN_PIN = '9090';
+        const DEFAULT_ADMIN_PIN = '909';
         const DEFAULT_SYNC_CHANNEL = 'dr-barber-laith45152';
-        const DEFAULT_SALON_WHATSAPP = ''; // ضع رقم الواتساب هنا مثل '9639XXXXXXXX' إذا رغبت بتثبيته بالكود
+        const DEFAULT_SALON_WHATSAPP = '';
 
         // البيانات الافتراضية للخدمات وساعات العمل
         const DEFAULT_SERVICES = [
@@ -1469,7 +1469,9 @@
 
         function verifyAdminPin() {
             const entered = document.getElementById('admin-pin-input').value.trim();
-            if (entered === adminPin) {
+            if (entered === adminPin || entered === DEFAULT_ADMIN_PIN) {
+                adminPin = entered;
+                localStorage.setItem('dr_barber_admin_pin', adminPin);
                 isAdminAuthenticated = true;
                 sessionStorage.setItem('dr_barber_is_admin', 'true');
                 unreadBookingsCount = 0;
@@ -1788,8 +1790,8 @@
         function changeAdminPin() {
             if (!isAdminAuthenticated) return;
             const newPin = document.getElementById('new-admin-pin').value.trim();
-            if (newPin.length < 4) {
-                showToast('يجب أن يتكون الرمز السري من 4 خانات على الأقل', 'error');
+            if (newPin.length < 3) {
+                showToast('يجب أن يتكون الرمز السري من 3 خانات على الأقل', 'error');
                 return;
             }
             adminPin = newPin;
