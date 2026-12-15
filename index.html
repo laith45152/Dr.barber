@@ -225,7 +225,7 @@
             z-index: 0;
             pointer-events: none;
             opacity: 0.14;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23FBBF24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- مقص حلاقة احترافي --%3E%3Cg transform='translate(28, 34) rotate(-24)'%3E%3Ccircle cx='14' cy='52' r='10'/%3E%3Ccircle cx='38' cy='52' r='10'/%3E%3Cpath d='M21 43 L34 6'/%3E%3Cpath d='M31 43 L18 6'/%3E%3C/g%3E%3C!-- مشط حلاقة احترافي --%3E%3Cg transform='translate(125, 30) rotate(22)'%3E%3Crect x='0' y='0' width='66' height='12' rx='3'/%3E%3Cpath d='M6 12v18 M12 12v18 M18 12v18 M24 12v18 M30 12v18 M36 12v18 M42 12v18 M48 12v18 M54 12v18 M60 12v18'/%3E%3C/g%3E%3C!-- مشط ومقص ثانوي في الأسفل --%3E%3Cg transform='translate(120, 128) rotate(-18)'%3E%3Crect x='0' y='0' width='62' height='11' rx='3'/%3E%3Cpath d='M6 11v16 M12 11v16 M18 11v16 M24 11v16 M30 11v16 M36 11v16 M42 11v16 M48 11v16 M54 11v16'/%3E%3C/g%3E%3Cg transform='translate(34, 132) rotate(28)'%3E%3Ccircle cx='13' cy='46' r='9'/%3E%3Ccircle cx='35' cy='46' r='9'/%3E%3Cpath d='M19 38 L31 4'/%3E%3Cpath d='M29 38 L17 4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23FBBF24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(28, 34) rotate(-24)'%3E%3Ccircle cx='14' cy='52' r='10'/%3E%3Ccircle cx='38' cy='52' r='10'/%3E%3Cpath d='M21 43 L34 6'/%3E%3Cpath d='M31 43 L18 6'/%3E%3C/g%3E%3Cg transform='translate(125, 30) rotate(22)'%3E%3Crect x='0' y='0' width='66' height='12' rx='3'/%3E%3Cpath d='M6 12v18 M12 12v18 M18 12v18 M24 12v18 M30 12v18 M36 12v18 M42 12v18 M48 12v18 M54 12v18 M60 12v18'/%3E%3C/g%3E%3Cg transform='translate(120, 128) rotate(-18)'%3E%3Crect x='0' y='0' width='62' height='11' rx='3'/%3E%3Cpath d='M6 11v16 M12 11v16 M18 11v16 M24 11v16 M30 11v16 M36 11v16 M42 11v16 M48 11v16 M54 11v16'/%3E%3C/g%3E%3Cg transform='translate(34, 132) rotate(28)'%3E%3Ccircle cx='13' cy='46' r='9'/%3E%3Ccircle cx='35' cy='46' r='9'/%3E%3Cpath d='M19 38 L31 4'/%3E%3Cpath d='M29 38 L17 4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
             background-size: 220px 220px;
             background-repeat: repeat;
         }
@@ -857,16 +857,16 @@
                 <!-- العمود الأيسر: المزامنة، الواتساب، القصات، والرمز السري -->
                 <div style="display:flex; flex-direction:column; gap:20px;">
                     <div class="box" style="border-color: rgba(251, 191, 36, 0.35);">
-                        <h3 style="color:var(--gold); font-size:16px; margin-bottom:6px;">المزامنة الفورية بين الأجهزة (اختياري)</h3>
+                        <h3 style="color:var(--gold); font-size:16px; margin-bottom:6px;">المزامنة الفورية المباشرة بين الأجهزة</h3>
                         <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-                            لظهور الحجوزات في نفس اللحظة بين جهاز الزبون وموبايلك عبر الإنترنت، أدخل اسم قناة مجانية من ntfy.sh (مثال: <code>dr-barber-salon-99</code>).
+                            المزامنة السحابية مفعّلة تلقائياً على قناة صالونك لربط موبايلك مع جميع الزبائن لحظياً.
                         </p>
                         <div style="display:flex; gap:8px;">
-                            <input type="text" id="sync-channel-input" dir="ltr" placeholder="dr-barber-salon-99">
+                            <input type="text" id="sync-channel-input" dir="ltr" placeholder="dr-barber-laith45152">
                             <button type="button" onclick="saveSyncChannel()" class="btn" style="background:var(--gold); color:#09090B; padding:0 14px;">ربط</button>
                         </div>
-                        <p id="sync-status-text" style="font-size:11px; color:var(--text-muted); margin-top:8px;">
-                            الوضع الحالي: مزامنة فورية محلية وتبويبات المتصفح
+                        <p id="sync-status-text" style="font-size:11px; color:var(--green); margin-top:8px;">
+                            الوضع الحالي: متصل بقناة المزامنة السحابية الفورية
                         </p>
                     </div>
 
@@ -945,6 +945,10 @@
     </footer>
 
     <script>
+        // إعدادات الربط المباشر الافتراضية لجميع الزبائن والأجهزة
+        const DEFAULT_SYNC_CHANNEL = 'dr-barber-laith45152';
+        const DEFAULT_SALON_WHATSAPP = ''; // ضع رقم الواتساب هنا مثل '9639XXXXXXXX' إذا رغبت بتثبيته بالكود
+
         // البيانات الافتراضية للخدمات وساعات العمل
         const DEFAULT_SERVICES = [
             { id: 1, name: 'قص شعر كلاسيك / عصري', price: 25000, duration: 30, desc: 'قص احترافي حسب شكل الوجه مع غسيل وتصفيف', active: true },
@@ -973,8 +977,8 @@
         let timeSlots = loadJsonStorage('dr_barber_slots', DEFAULT_SLOTS);
         let blockedDates = loadJsonStorage('dr_barber_blocked_dates', []);
         let bookings = loadJsonStorage('dr_barber_bookings', []);
-        let salonWhatsapp = localStorage.getItem('dr_barber_whatsapp') || '';
-        let syncChannel = localStorage.getItem('dr_barber_sync_channel') || '';
+        let salonWhatsapp = localStorage.getItem('dr_barber_whatsapp') || DEFAULT_SALON_WHATSAPP;
+        let syncChannel = localStorage.getItem('dr_barber_sync_channel') || DEFAULT_SYNC_CHANNEL;
         let adminPin = localStorage.getItem('dr_barber_admin_pin') || '1234';
         let unreadBookingsCount = parseInt(localStorage.getItem('dr_barber_unread_bookings') || '0', 10) || 0;
 
@@ -982,7 +986,7 @@
         let selectedServiceIds = [];
         let selectedDate = getTodayISO();
         let selectedTimeSlot = null;
-        let lastSeenRemoteTimestamp = Date.now();
+        let lastSeenRemoteTimestamp = 0;
 
         // قناة مزامنة فورية بين التبويبات المفتوحة في نفس المتصفح
         const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('dr_barber_live_channel') : null;
@@ -1068,6 +1072,7 @@
         }
 
         function showLiveBookingAlert(booking) {
+            if (!booking) return;
             const banner = document.getElementById('live-booking-banner');
             const textEl = document.getElementById('live-booking-banner-text');
             textEl.textContent = '🔔 حجز جديد في Dr. Barber: ' + booking.clientName + ' (' + booking.date + ' - ' + formatTime12h(booking.time) + ') — تم قفل الوقت حتى إنهاء الجلسة.';
@@ -1081,6 +1086,8 @@
 
         // حفظ الحالة وبثها لحظياً
         function saveData(newBookingForAlert) {
+            const nowTs = Date.now();
+            lastSeenRemoteTimestamp = nowTs;
             try {
                 localStorage.setItem('dr_barber_services', JSON.stringify(services));
                 localStorage.setItem('dr_barber_slots', JSON.stringify(timeSlots));
@@ -1096,7 +1103,8 @@
                 timeSlots: timeSlots,
                 blockedDates: blockedDates,
                 bookings: bookings,
-                updatedAt: Date.now()
+                salonWhatsapp: salonWhatsapp,
+                updatedAt: nowTs
             };
 
             if (localChannel) {
@@ -1112,7 +1120,7 @@
             }
         }
 
-        // إرسال التحديث لقناة المزامنة السحابية الاختيارية (ntfy.sh)
+        // إرسال التحديث لقناة المزامنة السحابية الفورية (ntfy.sh)
         function publishToRemoteChannel(payload, newBooking) {
             const cleanChannel = syncChannel.trim();
             if (!cleanChannel) return;
@@ -1139,6 +1147,10 @@
             timeSlots = Array.isArray(payload.timeSlots) ? payload.timeSlots : timeSlots;
             blockedDates = Array.isArray(payload.blockedDates) ? payload.blockedDates : blockedDates;
             bookings = payload.bookings;
+            if (payload.salonWhatsapp) {
+                salonWhatsapp = payload.salonWhatsapp;
+                localStorage.setItem('dr_barber_whatsapp', salonWhatsapp);
+            }
 
             localStorage.setItem('dr_barber_services', JSON.stringify(services));
             localStorage.setItem('dr_barber_slots', JSON.stringify(timeSlots));
@@ -1168,11 +1180,11 @@
             }
         }
 
-        // استطلاع دوري للقناة السحابية إذا تم تفعيلها
+        // استطلاع دوري للقناة السحابية للربط المباشر
         function pollRemoteChannel() {
             const cleanChannel = (syncChannel || '').trim();
             if (!cleanChannel) return;
-            fetch('https://ntfy.sh/' + encodeURIComponent(cleanChannel) + '/json?poll=1&since=5m')
+            fetch('https://ntfy.sh/' + encodeURIComponent(cleanChannel) + '/json?poll=1&since=12h')
                 .then(function(res) { return res.text(); })
                 .then(function(rawText) {
                     const lines = rawText.trim().split('\n').filter(Boolean);
@@ -1714,6 +1726,7 @@
             const val = document.getElementById('salon-whatsapp-input').value.trim();
             salonWhatsapp = val;
             localStorage.setItem('dr_barber_whatsapp', salonWhatsapp);
+            saveData(null);
             showToast('تم حفظ رقم واتساب Dr. Barber بنجاح', 'success');
         }
 
@@ -1734,7 +1747,7 @@
             const el = document.getElementById('sync-status-text');
             if (!el) return;
             el.textContent = syncChannel
-                ? ('الوضع الحالي: متصل بقناة المزامنة السحابية (' + syncChannel + ')')
+                ? ('الوضع الحالي: متصل بقناة المزامنة السحابية الفورية (' + syncChannel + ')')
                 : 'الوضع الحالي: مزامنة فورية محلية وتبويبات المتصفح';
         }
 
@@ -1792,7 +1805,7 @@
 
             if (syncChannel) {
                 pollRemoteChannel();
-                setInterval(pollRemoteChannel, 6000);
+                setInterval(pollRemoteChannel, 5000);
             }
         });
     </script>
